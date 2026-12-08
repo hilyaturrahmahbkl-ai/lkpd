@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>e-LKPD Bilangan Bulat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: satu kolom lembar kerja, kartu kegiatan bernomor, header lengket berisi skor bintang. Tema pink lucu seperti PPT. */
+:root{
+  --bg:#fff1f6; --card:#ffffff; --ink:#4a2437; --muted:#8a5a70; --line:#ffd3e3;
+  --pink:#ff6fa5; --pink-deep:#d6336c; --pink-soft:#ffe0ec; --lilac:#e9defc; --mint:#d9f5e7; --mint-ink:#1c7a52;
+  --bad:#fff0d6; --bad-ink:#a35a00; --shadow:rgba(214,51,108,.14);
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#2a1521; --card:#3a2030; --ink:#ffe9f2; --muted:#e0b4c8; --line:#5b3349;
+  --pink:#ff7fb0; --pink-deep:#ff9ec2; --pink-soft:#512a40; --lilac:#3f3260; --mint:#1f4a3a; --mint-ink:#8fe9bf;
+  --bad:#4d3513; --bad-ink:#ffcf85; --shadow:rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#2a1521; --card:#3a2030; --ink:#ffe9f2; --muted:#e0b4c8; --line:#5b3349;
+  --pink:#ff7fb0; --pink-deep:#ff9ec2; --pink-soft:#512a40; --lilac:#3f3260; --mint:#1f4a3a; --mint-ink:#8fe9bf;
+  --bad:#4d3513; --bad-ink:#ffcf85; --shadow:rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0;
+  background-image:radial-gradient(var(--line) 1.4px,transparent 1.5px);background-size:26px 26px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--pink)}
+.wrap{max-width:820px;margin:0 auto;padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2}
+
+/* header */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
+  background:var(--pink);color:#fff;display:flex;align-items:center;gap:12px;justify-content:space-between;font-family:var(--display);font-weight:600}
+.bar a{color:#fff;text-decoration:none}
+.score{background:#fff;color:var(--pink-deep);border-radius:99px;padding:2px 14px;white-space:nowrap}
+.meter{height:6px;background:rgba(255,255,255,.4);flex:1;border-radius:9px;overflow:hidden;max-width:220px}
+.meter i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+
+.hero{margin-top:22px;background:var(--card);border:3px solid var(--pink);border-radius:28px;padding:26px 22px;box-shadow:0 8px 0 var(--shadow);position:relative;overflow:hidden}
+.hero .tag{display:inline-block;background:var(--lilac);color:var(--ink);border-radius:99px;padding:2px 14px;font-weight:800;font-size:.85rem;letter-spacing:.04em}
+.hero h1{font-size:clamp(2rem,7vw,3rem);color:var(--pink-deep);margin:10px 0 4px}
+.hero p{margin:0;color:var(--muted)}
+.deco{position:absolute;right:14px;top:10px;width:96px;height:96px;opacity:.95}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+label.f{display:block;font-weight:800;font-size:.85rem;color:var(--muted)}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+textarea{min-height:90px;resize:vertical}
+
+.card{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px 18px;box-shadow:0 6px 0 var(--shadow)}
+.card h2{font-size:1.45rem;color:var(--pink-deep);display:flex;gap:12px;align-items:center}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:1.15rem}
+.card>p.lead{margin:8px 0 0;color:var(--muted)}
+ul.goals,ol.how{margin:10px 0 0;padding-left:1.3em}
+ul.goals li,ol.how li{margin:4px 0}
+.note{margin-top:14px;background:var(--pink-soft);border-radius:18px;padding:12px 14px}
+.note b{color:var(--pink-deep)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.chip{border-radius:18px;padding:12px;text-align:center;font-weight:700}
+.chip.neg{background:var(--lilac)}.chip.zero{background:var(--mint)}.chip.pos{background:var(--pink-soft)}
+.chip big{display:block;font-family:var(--display);font-size:1.4rem}
+
+/* questions */
+.qs{margin-top:14px;display:grid;gap:10px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px);gap:8px 12px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:10px 12px;transition:background .2s,border-color .2s}
+.q.wide{grid-template-columns:1fr}
+.q .t{min-width:0}
+.q .fb{grid-column:1/-1;font-weight:700;font-size:.92rem;display:none}
+.q.ok{background:var(--mint);border-style:solid;border-color:var(--mint-ink)}
+.q.bad{background:var(--bad);border-style:solid;border-color:var(--bad-ink)}
+.q.ok .fb{display:block;color:var(--mint-ink)}.q.bad .fb{display:block;color:var(--bad-ink)}
+.mathq{font-family:var(--display);font-size:1.25rem}
+.pair{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-family:var(--display);font-size:1.3rem}
+.pair select{width:84px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:inherit;font-family:var(--display);font-weight:600;cursor:pointer;border:0;border-radius:99px;padding:10px 22px;min-height:44px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--pink-deep);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink-deep)}
+button.ghost{background:var(--card);color:var(--pink-deep);border:2px solid var(--pink);box-shadow:none}
+.res{font-weight:800;color:var(--pink-deep)}
+
+/* number line */
+.sim{margin-top:14px;border:2px solid var(--pink);border-radius:20px;padding:14px;background:var(--bg)}
+.sim .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.sim .ctl>div{width:96px}
+.sim .eq{font-family:var(--display);font-size:1.7rem;color:var(--pink-deep);margin:8px 0 0;min-height:2.4rem}
+.scroll{overflow-x:auto;margin-top:6px;border-radius:12px}
+.scroll svg{display:block;min-width:720px;width:100%;height:auto}
+svg .ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+svg .tk{stroke:var(--ink);stroke-width:2}
+svg .lb{fill:var(--ink);font:700 15px var(--body);text-anchor:middle}
+svg .lb.z{fill:var(--pink-deep);font-size:18px}
+svg .arc{stroke:var(--pink);stroke-width:4;fill:none;stroke-linecap:round}
+svg .mk{fill:var(--pink)}
+svg .dot1{fill:var(--lilac);stroke:var(--ink);stroke-width:3}
+svg .dot2{fill:var(--pink);stroke:var(--ink);stroke-width:3}
+svg .cap{fill:var(--muted);font:800 12px var(--body);text-anchor:middle}
+
+.checks{display:grid;gap:8px;margin-top:12px}
+.checks label{display:flex;gap:10px;align-items:center;background:var(--pink-soft);border-radius:14px;padding:10px 12px;font-weight:700;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--pink-deep);flex:none}
+.final{text-align:center}
+.final .stars{font-size:2rem;letter-spacing:.2em;min-height:2.6rem}
+.final .big{font-family:var(--display);font-size:2.2rem;color:var(--pink-deep)}
+footer{text-align:center;color:var(--muted);margin-top:26px;font-weight:700}
+@media (max-width:520px){.q{grid-template-columns:1fr}.deco{width:64px;height:64px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="bar"><a href="#top">🌸 e-LKPD</a><div class="meter" aria-hidden="true"><i id="mbar"></i></div><div class="score" id="score">⭐ 0/0</div></div>
+
+  <header class="hero" id="top">
+    <svg class="deco" viewBox="0 0 100 100" aria-hidden="true">
+      <g transform="translate(50 50)">
+        <g fill="#ff9ec2"><ellipse cx="0" cy="-26" rx="16" ry="20"/><ellipse cx="0" cy="-26" rx="16" ry="20" transform="rotate(72)"/><ellipse cx="0" cy="-26" rx="16" ry="20" transform="rotate(144)"/><ellipse cx="0" cy="-26" rx="16" ry="20" transform="rotate(216)"/><ellipse cx="0" cy="-26" rx="16" ry="20" transform="rotate(288)"/></g>
+        <circle r="13" fill="#ffd66b"/><circle cx="-4" cy="-2" r="2" fill="#4a2437"/><circle cx="4" cy="-2" r="2" fill="#4a2437"/><path d="M-4 4q4 4 8 0" stroke="#4a2437" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <span class="tag">LEMBAR KERJA PESERTA DIDIK</span>
+    <h1>e-LKPD Bilangan Bulat</h1>
+    <p>Belajar seru untuk siswa SD · Penyusun: Hilyaturrahmah</p>
+    <div class="who">
+      <div><label class="f" for="nama">Nama</label><input id="nama" type="text" placeholder="Tulis namamu"></div>
+      <div><label class="f" for="kelas">Kelas</label><input id="kelas" type="text" placeholder="Contoh: 4A"></div>
+      <div><label class="f" for="tgl">Tanggal</label><input id="tgl" type="text" placeholder="Hari, tanggal"></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="num">★</span>Tujuan Belajar</h2>
+    <ul class="goals">
+      <li>Aku bisa mengenal bilangan positif, negatif, dan nol.</li>
+      <li>Aku bisa menaruh bilangan di garis bilangan.</li>
+      <li>Aku bisa menjumlah dan mengurangi bilangan bulat.</li>
+      <li>Aku bisa memakai bilangan bulat di kehidupan sehari-hari.</li>
+    </ul>
+    <h3 style="margin-top:18px;font-size:1.1rem;color:var(--pink-deep)">Petunjuk</h3>
+    <ol class="how">
+      <li>Tulis nama, kelas, dan tanggalmu.</li>
+      <li>Baca ringkasan di setiap kegiatan, lalu kerjakan soalnya.</li>
+      <li>Tekan tombol <b>Cek Jawabanku</b>. Kalau belum benar, baca petunjuknya dan coba lagi.</li>
+      <li>Di akhir, isi refleksi dan lihat bintangmu.</li>
+    </ol>
+  </section>
+
+  <!-- Kegiatan 1 -->
+  <section class="card" id="k1" data-sec>
+    <h2><span class="num">1</span>Mengenal Bilangan Bulat</h2>
+    <p class="lead">Bilangan bulat: …, -3, -2, -1, 0, 1, 2, 3, …</p>
+    <div class="cols">
+      <div class="chip neg"><big>➖ Negatif</big>lebih kecil dari nol<br>contoh: -1, -5, -10</div>
+      <div class="chip zero"><big>0️⃣ Nol</big>tidak positif dan tidak negatif<br>titik tengah!</div>
+      <div class="chip pos"><big>➕ Positif</big>lebih besar dari nol<br>contoh: 1, 5, 10</div>
+    </div>
+    <div class="note"><b>Di kehidupan sehari-hari:</b> suhu es batu membeku -5°C · lantai basement ditulis -1, -2 dan lantai dasar 0 · utang Rp5.000 ditulis -5.000, uang saku ditulis positif.</div>
+    <p style="margin:16px 0 0;font-weight:800">Soal 1. Tentukan jenis bilangannya.</p>
+    <div class="qs">
+      <div class="q" data-type="sel" data-ans="neg" data-hint="Ada tanda minus, artinya lebih kecil dari nol."><div class="t">Suhu es batu membeku <span class="mathq">-5°C</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="pos" data-hint="Lantai di atas tanah ditulis positif."><div class="t">Kantor Ayah di lantai <span class="mathq">3</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="neg" data-hint="Utang ditulis negatif."><div class="t">Utang Rp5.000 ditulis <span class="mathq">-5.000</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="zero" data-hint="Lantai dasar ada di titik tengah."><div class="t">Lantai dasar ditulis <span class="mathq">0</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="neg" data-hint="Basement ada di bawah lantai dasar."><div class="t">Parkir di basement 2, ditulis <span class="mathq">-2</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="pos" data-hint="Uang saku yang kamu punya ditulis positif."><div class="t">Uang saku Rp10.000 ditulis <span class="mathq">10.000</span></div><select aria-label="Jenis bilangan"><option value="">Pilih…</option><option value="pos">Positif</option><option value="neg">Negatif</option><option value="zero">Nol</option></select><div class="fb"></div></div>
+    </div>
+    <div class="btns"><button type="button" data-check="k1">Cek Jawabanku</button><span class="res" data-res></span></div>
+  </section>
+
+  <!-- Kegiatan 2 -->
+  <section class="card" id="k2" data-sec>
+    <h2><span class="num">2</span>Garis Bilangan</h2>
+    <p class="lead">Di garis bilangan, bilangan di sebelah kanan selalu lebih besar. Jadi <b>2 &gt; -3</b>. Ke kiri makin kecil, ke kanan makin besar.</p>
+    <div class="scroll" aria-label="Garis bilangan dari -5 sampai 5"><svg viewBox="0 0 880 110" role="img"><g id="nl0"></g></svg></div>
+    <p style="margin:16px 0 0;font-weight:800">Soal 2. Urutkan dan bandingkan.</p>
+    <div class="qs">
+      <div class="q" data-type="list" data-ans="-4,-1,0,2,3" data-hint="Mulai dari yang paling kiri di garis bilangan. Tulis dipisah koma, contoh: -9, 0, 5."><div class="t">Urutkan dari yang <b>terkecil</b>: <span class="mathq">3, -4, 0, -1, 2</span></div><input type="text" inputmode="text" autocomplete="off" aria-label="Urutan dari terkecil" placeholder="… , … , …"><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="&lt;" data-hint="-3 ada di sebelah kiri 1, jadi lebih kecil."><div class="t pair"><span>-3</span><select aria-label="Tanda"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option><option value="=">=</option></select><span>1</span></div><div></div><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="&gt;" data-hint="2 ada di kanan -3, jadi lebih besar."><div class="t pair"><span>2</span><select aria-label="Tanda"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option><option value="=">=</option></select><span>-3</span></div><div></div><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="&lt;" data-hint="Makin jauh ke kiri, makin kecil. -5 lebih kiri dari -2."><div class="t pair"><span>-5</span><select aria-label="Tanda"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option><option value="=">=</option></select><span>-2</span></div><div></div><div class="fb"></div></div>
+      <div class="q" data-type="sel" data-ans="&gt;" data-hint="Nol ada di kanan -1."><div class="t pair"><span>0</span><select aria-label="Tanda"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option><option value="=">=</option></select><span>-1</span></div><div></div><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-7" data-hint="Cari yang paling kiri di garis bilangan."><div class="t">Bilangan paling kecil dari <span class="mathq">3, -2, -7</span> adalah …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+    </div>
+    <div class="btns"><button type="button" data-check="k2">Cek Jawabanku</button><span class="res" data-res></span></div>
+  </section>
+
+  <!-- Kegiatan 3 -->
+  <section class="card" id="k3" data-sec>
+    <h2><span class="num">3</span>Menjumlah dan Mengurangi</h2>
+    <p class="lead">Tambah = melangkah ke <b>kanan</b>. Kurang = melangkah ke <b>kiri</b>.</p>
+    <div class="note"><b>Contoh:</b> 3 + 2 = 5 (mulai di 3, maju 2 langkah) · 3 + (-2) = 1 (mulai di 3, mundur 2 langkah) · 2 - 5 = -3 (mulai di 2, mundur 5 langkah).</div>
+    <div class="sim">
+      <b>🎮 Coba sendiri di garis bilangan</b>
+      <div class="ctl">
+        <div><label class="f" for="s1">Mulai di</label><select id="s1"></select></div>
+        <div><label class="f" for="s2">Operasi</label><select id="s2"><option value="+">+</option><option value="-">−</option></select></div>
+        <div><label class="f" for="s3">Bilangan</label><select id="s3"></select></div>
+      </div>
+      <div class="eq" id="eq"></div>
+      <div class="scroll"><svg viewBox="0 0 880 150" role="img" aria-label="Lompatan di garis bilangan"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs><g id="nl1"></g></svg></div>
+    </div>
+    <p style="margin:16px 0 0;font-weight:800">Soal 3. Hitunglah. Boleh pakai simulasi di atas.</p>
+    <div class="qs">
+      <div class="q" data-type="num" data-ans="1" data-hint="Mulai di 3, mundur 2 langkah."><div class="t mathq">3 + (-2) = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-2" data-hint="Mulai di 4, mundur 6 langkah ke kiri melewati nol."><div class="t mathq">4 + (-6) = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="2" data-hint="Mulai di -3, maju 5 langkah ke kanan."><div class="t mathq">-3 + 5 = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-3" data-hint="Mulai di 2, mundur 5 langkah."><div class="t mathq">2 - 5 = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-3" data-hint="Mulai di -1, mundur 2 langkah lagi."><div class="t mathq">-1 - 2 = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="0" data-hint="Maju 5 lalu mundur 5, kembali ke nol."><div class="t mathq">5 + (-5) = …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+    </div>
+    <div class="btns"><button type="button" data-check="k3">Cek Jawabanku</button><span class="res" data-res></span></div>
+  </section>
+
+  <!-- Kegiatan 4 -->
+  <section class="card" id="k4" data-sec>
+    <h2><span class="num">4</span>Cerita di Sekitarku</h2>
+    <p class="lead">Ubah ceritanya jadi bilangan bulat. Naik atau untung = tambah. Turun atau rugi = kurang.</p>
+    <div class="note"><b>Contoh:</b> Suhu kulkas -3°C, lalu naik 5°C. Suhunya sekarang: -3 + 5 = 2°C. Adi di lantai 2, lalu turun 4 lantai: 2 - 4 = -2 (basement 2).</div>
+    <div class="qs">
+      <div class="q" data-type="num" data-ans="4" data-hint="-2 + 6. Mulai di -2, maju 6 langkah."><div class="t">Suhu pagi hari <b>-2°C</b>. Siang hari naik <b>6°C</b>. Suhu siang hari = … °C</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="2" data-hint="-1 + 3. Mulai di -1, naik 3 lantai."><div class="t">Lift ada di lantai <b>-1</b>, lalu naik <b>3</b> lantai. Lift sekarang di lantai …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-3" data-hint="2 - 5. Mulai di 2, turun 5."><div class="t">Suhu <b>2°C</b> turun <b>5°C</b>. Suhunya sekarang … °C</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+      <div class="q" data-type="num" data-ans="-8000" data-hint="Utang ditulis dengan tanda minus. Tulis tanpa titik juga boleh."><div class="t">Budi punya utang <b>Rp8.000</b>. Ditulis sebagai bilangan bulat: …</div><input type="text" inputmode="text" autocomplete="off" aria-label="Jawaban"><div class="fb"></div></div>
+    </div>
+    <div class="btns"><button type="button" data-check="k4">Cek Jawabanku</button><span class="res" data-res></span></div>
+    <div style="margin-top:18px">
+      <label class="f" for="cerita">✏️ Tantangan: buat satu soal cerita bilangan bulat versimu sendiri, lalu tulis jawabannya.</label>
+      <textarea id="cerita" placeholder="Contoh: Suhu di puncak gunung …"></textarea>
+    </div>
+  </section>
+
+  <!-- Refleksi -->
+  <section class="card" id="refleksi">
+    <h2><span class="num">♡</span>Refleksiku</h2>
+    <p class="lead">Centang yang sudah kamu bisa.</p>
+    <div class="checks">
+      <label><input type="checkbox">Aku bisa membedakan bilangan positif, negatif, dan nol.</label>
+      <label><input type="checkbox">Aku bisa menaruh bilangan di garis bilangan.</label>
+      <label><input type="checkbox">Aku bisa menjumlah dan mengurangi bilangan bulat.</label>
+      <label><input type="checkbox">Aku bisa memakai bilangan bulat untuk cerita sehari-hari.</label>
+    </div>
+    <div style="margin-top:14px"><label class="f" for="paling">Bagian yang paling aku suka / yang masih sulit:</label><textarea id="paling"></textarea></div>
+  </section>
+
+  <section class="card final">
+    <h2 style="justify-content:center"><span class="num">🏆</span>Hasil Belajarku</h2>
+    <div class="stars" id="stars">☆☆☆☆☆</div>
+    <div class="big" id="final">0 dari 0 benar</div>
+    <p id="msg" style="color:var(--muted);margin:6px 0 0">Kerjakan semua kegiatan dulu ya.</p>
+    <div class="note" style="text-align:left"><b>Kesimpulan:</b> Bilangan bulat ada yang positif, negatif, dan nol. Di garis bilangan, kanan lebih besar. Tambah ke kanan, kurang ke kiri.</div>
+    <div class="btns" style="justify-content:center"><button type="button" class="ghost" id="reset">Ulangi dari awal</button></div>
+    <p style="margin:14px 0 0;font-weight:700;color:var(--pink-deep)">Hebat sekali kamu sudah belajar! Salah itu bagian dari belajar. Terus semangat, bintang kelas! 🌟</p>
+  </section>
+
+  <footer>Dibuat oleh Hilyaturrahmah 🌷 · Tadris Matematika</footer>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e}
+  var MIN=-10,MAX=10,STEP=40,X0=20;
+  function X(v){return X0+(v-MIN)*STEP}
+  function axis(g,y,from,to){
+    el('line',{x1:X(from)-14,x2:X(to)+14,y1:y,y2:y,class:'ax'},g);
+    for(var i=from;i<=to;i++){
+      el('line',{x1:X(i),x2:X(i),y1:y-8,y2:y+8,class:'tk'},g);
+      el('text',{x:X(i),y:y+30,class:'lb'+(i===0?' z':'')},g,String(i).replace('-','−'));
+    }
+  }
+  // garis bilangan kegiatan 2 (-10..10, hanya penunjuk)
+  var g0=document.getElementById('nl0');axis(g0,50,MIN,MAX);
+  el('text',{x:X(-10),y:100,class:'cap'},g0,'← makin kecil');
+  el('text',{x:X(10),y:100,class:'cap'},g0,'makin besar →');
+  el('text',{x:X(0),y:22,class:'cap'},g0,'nol');
+
+  // simulator
+  var s1=document.getElementById('s1'),s2=document.getElementById('s2'),s3=document.getElementById('s3');
+  for(var i=-5;i<=5;i++){
+    [s1,s3].forEach(function(s){var o=document.createElement('option');o.value=i;o.textContent=String(i).replace('-','−');if((s===s1&&i===3)||(s===s3&&i===2))o.selected=true;s.appendChild(o)});
+  }
+  var g1=document.getElementById('nl1'),eq=document.getElementById('eq');
+  function draw(){
+    var a=+s1.value,op=s2.value,b=+s3.value,d=op==='+'?b:-b,r=a+d;
+    g1.textContent='';axis(g1,100,MIN,MAX);
+    var xa=X(a),xr=X(r);
+    if(d!==0){
+      var mid=(xa+xr)/2,h=Math.min(70,18+Math.abs(d)*STEP*.35);
+      el('path',{d:'M'+xa+' 86 Q'+mid+' '+(86-h*1.6)+' '+xr+' 84','marker-end':'url(#ah)',class:'arc'},g1);
+    }
+    el('circle',{cx:xa,cy:100,r:11,class:'dot1'},g1);
+    el('text',{x:xa,y:128+8,class:'cap'},g1,'mulai');
+    el('circle',{cx:xr,cy:100,r:11,class:'dot2'},g1);
+    el('text',{x:xr,y:15,class:'cap'},g1,'sampai');
+    var bs=b<0?'('+String(b).replace('-','−')+')':String(b);
+    eq.textContent=String(a).replace('-','−')+' '+(op==='+'?'+':'−')+' '+bs+' = '+String(r).replace('-','−');
+  }
+  [s1,s2,s3].forEach(function(s){s.addEventListener('change',draw)});draw();
+
+  // pemeriksaan jawaban
+  function norm(v){return String(v).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\./g,'').replace(/,/g,',')}
+  function check(q){
+    var type=q.dataset.type,ans=q.dataset.ans,c=q.querySelector('select,input'),val=c.value,ok=false,empty=false;
+    if(type==='sel'){empty=!val;ok=val===ans}
+    else if(type==='num'){empty=!val.trim();ok=norm(val)===ans}
+    else if(type==='list'){empty=!val.trim();ok=String(val).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\./g,',').replace(/;/g,',')===ans}
+    q.classList.remove('ok','bad');var fb=q.querySelector('.fb');
+    if(empty){fb.textContent='Isi dulu ya.';q.classList.add('bad');return false}
+    q.classList.add(ok?'ok':'bad');
+    fb.textContent=ok?'Benar! Hebat 🎉':'Belum tepat. Petunjuk: '+q.dataset.hint;
+    return ok;
+  }
+  function tally(){
+    var all=document.querySelectorAll('.q'),ok=document.querySelectorAll('.q.ok').length,n=all.length;
+    document.getElementById('score').textContent='⭐ '+ok+'/'+n;
+    document.getElementById('mbar').style.width=(n?ok/n*100:0)+'%';
+    document.getElementById('final').textContent=ok+' dari '+n+' benar';
+    var st=Math.round(ok/n*5),s='';for(var i=0;i<5;i++)s+=i<st?'★':'☆';
+    document.getElementById('stars').textContent=s;
+    document.getElementById('msg').textContent=ok===n?'Sempurna! Semua jawabanmu benar.':ok>=n*0.7?'Bagus sekali! Cek lagi soal yang masih oranye.':ok>0?'Ayo lanjut, kamu pasti bisa!':'Kerjakan semua kegiatan dulu ya.';
+  }
+  document.querySelectorAll('[data-check]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var sec=document.getElementById(b.dataset.check),qs=sec.querySelectorAll('.q'),ok=0;
+      qs.forEach(function(q){if(check(q))ok++});
+      sec.querySelector('[data-res]').textContent=ok===qs.length?'🎉 Semua benar!':ok+' dari '+qs.length+' benar';
+      tally();
+    });
+  });
+  document.querySelectorAll('.q select,.q input').forEach(function(c){
+    c.addEventListener('input',function(){var q=c.closest('.q');q.classList.remove('ok','bad');tally()});
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    document.querySelectorAll('.q').forEach(function(q){q.classList.remove('ok','bad');var c=q.querySelector('select,input');c.value=''});
+    document.querySelectorAll('[data-res]').forEach(function(r){r.textContent=''});
+    document.querySelectorAll('textarea,.checks input').forEach(function(t){if(t.type==='checkbox')t.checked=false;else t.value=''});
+    tally();window.scrollTo({top:0,behavior:'smooth'});
+  });
+  tally();
+})();
+</script>
+
+</body></html>
